@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8" />
@@ -831,6 +831,1462 @@
                     你愿意让我<br />
                     从第一眼的喜欢<br />
                     变成一辈子的 <span style="color:#ff69b4;">家人</span> 吗？<br />
+                    <span class="big-heart">❤️</span>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-pulse" onclick="showBigAnswer('yes')">💕 我愿意</button>
+                    <button class="btn btn-secondary" onclick="showBigAnswer('maybe')">💭 让我想想</button>
+                </div>
+                <div style="margin-top:2rem;font-size:1.2rem;color:#ffb6c1;min-height:60px;" id="bigResponse">
+                    <span style="color:rgba(255,255,255,0.2);">💖 等你按下那个幸福的按钮</span>
+                </div>
+                <div style="margin-top:1rem;display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;">
+                    <button class="btn" style="padding:0.4rem 1rem;font-size:0.5rem;" onclick="triggerFullShow()">🎆 全屏惊喜</button>
+                    <button class="btn btn-gold" style="padding:0.4rem 1rem;font-size:0.5rem;" onclick="createHeartRain();createLoveExplosion();">💕 心动组合</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 惊喜页面 ===== -->
+        <div class="page" id="page-surprise">
+            <h2 class="page-title">🎆 范辰辰 · 专属惊喜</h2>
+            <p class="page-desc">为你准备的心动宇宙 💖</p>
+            <div style="text-align:center;padding:2rem 0;">
+                <div style="font-size:5rem;animation:float3d 2s ease-in-out infinite;">💖</div>
+                <p style="font-size:2rem;color:#ff69b4;font-family:'Georgia',serif;margin:1rem 0;">
+                    辰辰，你是我最想留住的幸运 ✨
+                </p>
+                <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;">
+                    <button class="btn btn-pulse" onclick="triggerFullShow()">🎇 再来一次惊喜</button>
+                    <button class="btn btn-secondary" onclick="startFireworks();createHeartRain();">💕 爱心烟花</button>
+                    <button class="btn btn-gold" onclick="navigateTo('home')">🏠 回首页</button>
+                </div>
+                <div style="margin-top:2rem;display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;max-width:400px;margin-left:auto;margin-right:auto;">
+                    <div onclick="createLoveExplosion()" style="font-size:2rem;cursor:pointer;">❤️</div>
+                    <div onclick="createLoveExplosion()" style="font-size:2rem;cursor:pointer;">💕</div>
+                    <div onclick="createLoveExplosion()" style="font-size:2rem;cursor:pointer;">💖</div>
+                    <div onclick="createLoveExplosion()" style="font-size:2rem;cursor:pointer;">💗</div>
+                    <div onclick="createLoveExplosion()" style="font-size:2rem;cursor:pointer;">❤️</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ====== JavaScript ====== -->
+    <!-- ============================================================ -->
+    <script>
+        // ========================================
+        // 1. 粒子系统（粉色系）
+        // ========================================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.6;
+                this.speedY = (Math.random() - 0.5) * 0.6;
+                this.opacity = Math.random() * 0.5 + 0.15;
+                this.hue = 320 + Math.random() * 40;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > width) this.speedX *= -1;
+                if (this.y < 0 || this.y > height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 80%, 70%, ${this.opacity})`;
+                ctx.shadowColor = `hsla(${this.hue}, 80%, 70%, 0.2)`;
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function initParticles() {
+            const count = Math.min(150, Math.floor((width * height) / 10000));
+            particles = [];
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function drawLines() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const maxDist = 120;
+                    if (dist < maxDist) {
+                        const alpha = (1 - dist / maxDist) * 0.3;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(255, 150, 200, ${alpha})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            for (const p of particles) {
+                p.update();
+                p.draw();
+            }
+            drawLines();
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+        });
+
+        // ========================================
+        // 2. 烟花系统
+        // ========================================
+        const fwCanvas = document.getElementById('fireworks-canvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        let fwWidth, fwHeight;
+        let fireworks = [];
+        let particles_fw = [];
+
+        function resizeFw() {
+            fwWidth = fwCanvas.width = window.innerWidth;
+            fwHeight = fwCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeFw);
+        resizeFw();
+
+        class Firework {
+            constructor(x, y) {
+                this.x = x || Math.random() * fwWidth;
+                this.y = y || fwHeight;
+                this.targetY = Math.random() * fwHeight * 0.4 + 50;
+                this.speed = 6 + Math.random() * 4;
+                this.exploded = false;
+                this.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                this.trail = [];
+            }
+            update() {
+                if (!this.exploded) {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 10) this.trail.shift();
+                    this.y -= this.speed;
+                    if (this.y <= this.targetY) {
+                        this.exploded = true;
+                        this.explode();
+                    }
+                }
+            }
+            explode() {
+                const count = 60 + Math.random() * 80;
+                const colors = ['#ff69b4', '#ff1493', '#ffd700', '#ff6b6b', '#ff9ff3', '#feca57', '#ff9f43', '#00d2d3'];
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2 + Math.random() * 6;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    particles_fw.push({
+                        x: this.x,
+                        y: this.y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 1,
+                        color: color,
+                        size: 2 + Math.random() * 4,
+                        gravity: 0.05 + Math.random() * 0.03,
+                        decay: 0.008 + Math.random() * 0.012
+                    });
+                }
+                // 加入爱心粒子
+                for (let i = 0; i < 20; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1 + Math.random() * 3;
+                    particles_fw.push({
+                        x: this.x,
+                        y: this.y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1,
+                        life: 1,
+                        color: '#ff69b4',
+                        size: 4 + Math.random() * 4,
+                        gravity: 0.02,
+                        decay: 0.005,
+                        isHeart: true
+                    });
+                }
+            }
+            draw() {
+                if (!this.exploded) {
+                    for (let i = 0; i < this.trail.length; i++) {
+                        const alpha = i / this.trail.length * 0.5;
+                        fwCtx.beginPath();
+                        fwCtx.arc(this.trail[i].x, this.trail[i].y, 2 * (i / this.trail.length), 0, Math.PI * 2);
+                        fwCtx.fillStyle = `rgba(255, 200, 255, ${alpha})`;
+                        fwCtx.fill();
+                    }
+                    fwCtx.beginPath();
+                    fwCtx.arc(this.x, this.y, 4, 0, Math.PI * 2);
+                    fwCtx.fillStyle = '#fff';
+                    fwCtx.shadowColor = '#ff69b4';
+                    fwCtx.shadowBlur = 20;
+                    fwCtx.fill();
+                    fwCtx.shadowBlur = 0;
+                }
+            }
+        }
+
+        function updateFireworks() {
+            fwCtx.clearRect(0, 0, fwWidth, fwHeight);
+
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                fireworks[i].update();
+                fireworks[i].draw();
+                if (fireworks[i].exploded) {
+                    fireworks.splice(i, 1);
+                }
+            }
+
+            for (let i = particles_fw.length - 1; i >= 0; i--) {
+                const p = particles_fw[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.99;
+                p.life -= p.decay;
+                if (p.life <= 0) {
+                    particles_fw.splice(i, 1);
+                    continue;
+                }
+                const alpha = p.life;
+                fwCtx.globalAlpha = alpha;
+                if (p.isHeart) {
+                    fwCtx.font = `${p.size * 4}px serif`;
+                    fwCtx.textAlign = 'center';
+                    fwCtx.textBaseline = 'middle';
+                    fwCtx.fillStyle = p.color;
+                    fwCtx.fillText('❤️', p.x, p.y);
+                } else {
+                    fwCtx.beginPath();
+                    fwCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                    fwCtx.fillStyle = p.color;
+                    fwCtx.shadowColor = p.color;
+                    fwCtx.shadowBlur = 10;
+                    fwCtx.fill();
+                    fwCtx.shadowBlur = 0;
+                }
+                fwCtx.globalAlpha = 1;
+            }
+
+            requestAnimationFrame(updateFireworks);
+        }
+        updateFireworks();
+
+        function startFireworks(count = 3) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * fwWidth * 0.6 + fwWidth * 0.2;
+                    const y = Math.random() * fwHeight * 0.3 + fwHeight * 0.1;
+                    fireworks.push(new Firework(x + (Math.random() - 0.5) * 100, fwHeight));
+                }, i * 300);
+            }
+        }
+
+        // ========================================
+        // 3. 飘落花瓣
+        // ========================================
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            const emojis = ['🌸', '🌺', '🌸', '💕', '🌸', '🌷', '✨'];
+            petal.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.fontSize = (0.8 + Math.random() * 1) + 'rem';
+            petal.style.animationDuration = (8 + Math.random() * 14) + 's';
+            petal.style.animationDelay = Math.random() * 5 + 's';
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 22000);
+        }
+        setInterval(createPetal, 2000);
+        for (let i = 0; i < 8; i++) {
+            setTimeout(createPetal, i * 400);
+        }
+
+        // ========================================
+        // 4. 爱心雨
+        // ========================================
+        let heartRainInterval = null;
+
+        function createHeartRain() {
+            if (heartRainInterval) {
+                clearInterval(heartRainInterval);
+                heartRainInterval = null;
+                // 清理旧的爱心雨
+                document.querySelectorAll('.rain-heart').forEach(el => el.remove());
+                return;
+            }
+            const emojis = ['❤️', '💕', '💖', '💗', '💘', '♥️'];
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'rain-heart';
+                    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.fontSize = (0.6 + Math.random() * 1.2) + 'rem';
+                    el.style.animationDuration = (6 + Math.random() * 8) + 's';
+                    el.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 15000);
+                }, i * 100);
+            }
+            // 持续产生爱心雨
+            heartRainInterval = setInterval(() => {
+                const el = document.createElement('div');
+                el.className = 'rain-heart';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (0.6 + Math.random() * 1.2) + 'rem';
+                el.style.animationDuration = (6 + Math.random() * 8) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 15000);
+            }, 300);
+            setTimeout(() => {
+                if (heartRainInterval) {
+                    clearInterval(heartRainInterval);
+                    heartRainInterval = null;
+                }
+            }, 15000);
+        }
+
+        // ========================================
+        // 5. 鼠标跟随光晕
+        // ========================================
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+        if ('ontouchstart' in window) {
+            glow.style.display = 'none';
+        }
+
+        // ========================================
+        // 6. 页面导航
+        // ========================================
+        let currentPage = 'home';
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.add('active');
+                target.style.animation = 'none';
+                requestAnimationFrame(() => {
+                    target.style.animation = 'pageFadeIn 0.6s ease forwards';
+                });
+                // 进入惊喜页面自动触发特效
+                if (pageId === 'surprise') {
+                    setTimeout(() => {
+                        startFireworks(5);
+                        setTimeout(() => createHeartRain(), 500);
+                        setTimeout(() => createLoveExplosion(), 1000);
+                    }, 300);
+                }
+            }
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active');
+                }
+            });
+            currentPage = pageId;
+            if (history.pushState) {
+                history.pushState({ page: pageId }, '', '#' + pageId);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const page = this.dataset.page;
+                if (page && page !== currentPage) {
+                    navigateTo(page);
+                }
+            });
+        });
+
+        document.querySelector('.logo').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage !== 'home') {
+                navigateTo('home');
+            }
+        });
+
+        window.addEventListener('popstate', function(e) {
+            const hash = window.location.hash.replace('#', '');
+            const page = hash || 'home';
+            if (document.getElementById('page-' + page)) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const target = document.getElementById('page-' + page);
+                if (target) {
+                    target.classList.add('active');
+                    target.style.animation = 'none';
+                    requestAnimationFrame(() => {
+                        target.style.animation = 'pageFadeIn 0.6s ease forwards';
+                    });
+                }
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.page === page) {
+                        link.classList.add('active');
+                    }
+                });
+                currentPage = page;
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', function() {
+            const hash = window.location.hash.replace('#', '');
+            if (hash && document.getElementById('page-' + hash)) {
+                navigateTo(hash);
+            }
+        });
+
+        // ========================================
+        // 7. 爱心爆炸特效（升级版）
+        // ========================================
+        function createLoveExplosion(count = 25) {
+            const emojis = ['❤️', '💕', '💖', '💗', '✨', '🌸', '🌺', '💘', '♥️'];
+            const x = window.innerWidth / 2 + (Math.random() - 0.5) * 200;
+            const y = window.innerHeight / 2 + (Math.random() - 0.5) * 150;
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('div');
+                const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+                const size = 0.8 + Math.random() * 2.2;
+                spark.textContent = emoji;
+                spark.style.cssText = `
+                            position: fixed;
+                            font-size: ${size}rem;
+                            left: ${x}px;
+                            top: ${y}px;
+                            pointer-events: none;
+                            z-index: 999;
+                            transition: all 1.2s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+                            will-change: transform, opacity;
+                        `;
+                document.body.appendChild(spark);
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 80 + Math.random() * 280;
+                const dx = Math.cos(angle) * dist;
+                const dy = Math.sin(angle) * dist - 30;
+                const rotate = (Math.random() - 0.5) * 720;
+                requestAnimationFrame(() => {
+                    spark.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotate}deg) scale(0.2)`;
+                    spark.style.opacity = '0';
+                });
+                setTimeout(() => spark.remove(), 1400);
+            }
+            // 额外加一些闪烁星星
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const star = document.createElement('div');
+                    star.textContent = '✨';
+                    star.style.cssText = `
+                                position: fixed;
+                                font-size: ${1 + Math.random() * 1.5}rem;
+                                left: ${x + (Math.random() - 0.5) * 150}px;
+                                top: ${y + (Math.random() - 0.5) * 150}px;
+                                pointer-events: none;
+                                z-index: 999;
+                                transition: all 0.8s ease;
+                                opacity: 1;
+                            `;
+                    document.body.appendChild(star);
+                    requestAnimationFrame(() => {
+                        star.style.transform = `scale(0) rotate(180deg)`;
+                        star.style.opacity = '0';
+                    });
+                    setTimeout(() => star.remove(), 900);
+                }, i * 50);
+            }
+        }
+
+        // ========================================
+        // 8. 全屏惊喜
+        // ========================================
+        function triggerFullShow() {
+            navigateTo('surprise');
+            setTimeout(() => {
+                startFireworks(8);
+                setTimeout(() => createHeartRain(), 400);
+                setTimeout(() => createLoveExplosion(40), 800);
+                setTimeout(() => startFireworks(5), 1500);
+                setTimeout(() => createLoveExplosion(30), 2000);
+            }, 400);
+        }
+
+        // ========================================
+        // 9. 问答互动
+        // ========================================
+        function showAnswer(answer) {
+            const msg = document.getElementById('responseMessage');
+            const responses = {
+                yes: '💕 我就知道！范辰辰，你是我第一眼就认定的人 <span class="big-heart">❤️</span>',
+                maybe: '😊 没关系，辰辰，我愿意用一辈子等你点头 💕',
+                no: '💔 好吧...但我会像东北的雪一样，默默地、坚定地，一直在你身边 🌨️'
+            };
+            msg.innerHTML = responses[answer] || '💕 你按了什么呀？';
+            if (answer === 'yes') {
+                createLoveExplosion(35);
+                startFireworks(3);
+                setTimeout(() => createLoveExplosion(25), 500);
+                // 按钮闪烁庆祝
+                document.getElementById('qYes').style.background = '#ff69b4';
+                document.getElementById('qYes').style.color = '#0a0a1a';
+                document.getElementById('qYes').style.boxShadow = '0 0 60px rgba(255,105,180,0.6)';
+            } else if (answer === 'no') {
+                // 温柔的反转
+                setTimeout(() => {
+                    msg.innerHTML = '💕 开玩笑啦～ 我知道你心里是愿意的 <span class="big-heart">❤️</span>';
+                    createLoveExplosion(20);
+                }, 1500);
+            }
+        }
+
+        // ========================================
+        // 10. 告白互动
+        // ========================================
+        function showBigAnswer(answer) {
+            const msg = document.getElementById('bigResponse');
+            const responses = {
+                yes: '🎉💕 太好了！范辰辰，从第一眼到一辈子，我愿用一生去爱你、陪你、守护你！<br /><span style="font-size:2.5rem;">❤️❤️❤️</span>',
+                maybe: '💭 嗯，我明白，我会用时间证明我的心意，等你点头的那一天 💕'
+            };
+            msg.innerHTML = responses[answer] || '💖 你按了什么呀？';
+            if (answer === 'yes') {
+                // 超级特效组合
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => startFireworks(2), i * 300);
+                }
+                for (let i = 0; i < 8; i++) {
+                    setTimeout(() => createLoveExplosion(30), i * 200);
+                }
+                setTimeout(() => createHeartRain(), 600);
+                // 滚动显示幸福
+                msg.style.animation = 'pageFadeIn 0.5s ease';
+                msg.style.fontSize = '1.8rem';
+                // 全屏光效
+                document.body.style.transition = 'background 1s ease';
+                document.body.style.background = 'radial-gradient(circle at center, #1a0a1a, #0a0a1a)';
+                setTimeout(() => {
+                    document.body.style.background = '#0a0a1a';
+                }, 2000);
+            }
+        }
+
+        // ========================================
+        // 11. 全局暴露
+        // ========================================
+        window.navigateTo = navigateTo;
+        window.showAnswer = showAnswer;
+        window.showBigAnswer = showBigAnswer;
+        window.createLoveExplosion = createLoveExplosion;
+        window.startFireworks = startFireworks;
+        window.createHeartRain = createHeartRain;
+        window.triggerFullShow = triggerFullShow;
+
+        // ========================================
+        // 12. 页面点击特效（所有可点击元素）
+        // ========================================
+        document.addEventListener('click', function(e) {
+            // 如果点击的是按钮或链接，不额外触发（避免太频繁）
+            if (e.target.closest('.btn') || e.target.closest('.nav-link') || e.target.closest('.logo')) {
+                return;
+            }
+            // 随机触发小特效（10%概率）
+            if (Math.random() < 0.08) {
+                createLoveExplosion(8);
+            }
+        });
+
+        // ========================================
+        // 13. 控制台彩蛋
+        // ========================================
+        console.log('%c💕 范辰辰 · 心动宇宙 💕', 'font-size:2.5rem; color:#ff69b4;');
+        console.log('%c❤️ 从第一眼，到一辈子 ❤️', 'font-size:1.5rem; color:#ffb6c1;');
+        console.log('%c✨ 所有按钮都可以点，试试看！', 'font-size:1rem; color:#ffd700;');
+
+        // ========================================
+        // 14. 自动启动氛围特效
+        // ========================================
+        setTimeout(() => {
+            createPetal();
+            createPetal();
+            createPetal();
+        }, 500);
+
+        console.log('💖 范辰辰，你是我最想留住的幸运 💖');
+    </script>
+
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>💖 范辰辰 · 心动宇宙</title>
+    <style>
+        /* ========== 全局重置 & 字体 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+            overflow-x: hidden;
+            cursor: default;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 105, 180, 0.15), rgba(255, 20, 147, 0.05), transparent 70%);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            transition: left 0.06s ease-out, top 0.06s ease-out;
+            will-change: left, top;
+            filter: blur(20px);
+        }
+
+        /* ===== 烟花画布 ===== */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 26, 0.6);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 105, 180, 0.15);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #ff69b4;
+            text-shadow: 0 0 30px rgba(255, 105, 180, 0.3);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+        }
+        .logo span {
+            color: #ff1493;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            padding: 0.4rem 1.2rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+            position: relative;
+        }
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 105, 180, 0.08);
+            border-color: rgba(255, 105, 180, 0.2);
+        }
+        .nav-link.active {
+            color: #ff69b4;
+            background: rgba(255, 105, 180, 0.12);
+            border-color: rgba(255, 105, 180, 0.3);
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.08);
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ff69b4;
+            box-shadow: 0 0 15px #ff69b4;
+        }
+
+        .page-container {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            padding-top: 90px;
+        }
+
+        .page {
+            display: none;
+            min-height: 80vh;
+            padding: 2rem 1.5rem 4rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            animation: pageFadeIn 0.6s ease forwards;
+        }
+        .page.active {
+            display: block;
+        }
+
+        @keyframes pageFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===== 首页 ===== */
+        .glitch-title {
+            font-size: clamp(3rem, 12vw, 6rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4, 0 0 40px #ff1493, 0 0 80px #ff1493;
+            animation: float3d 4s ease-in-out infinite, glitchPulse 2s ease-in-out infinite alternate;
+            letter-spacing: 0.08em;
+            position: relative;
+            text-align: center;
+        }
+        .glitch-title::before,
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .glitch-title::before {
+            color: #ff1493;
+            z-index: -1;
+            animation: glitchShift1 0.3s infinite alternate;
+        }
+        .glitch-title::after {
+            color: #ff69b4;
+            z-index: -2;
+            animation: glitchShift2 0.4s infinite alternate;
+        }
+        @keyframes float3d {
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-20px) scale(1.02);
+            }
+        }
+        @keyframes glitchPulse {
+            0% {
+                text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4, 0 0 40px #ff1493;
+            }
+            100% {
+                text-shadow: 0 0 20px #ff1493, 0 0 40px #ff1493, 0 0 80px #ff69b4, 0 0 120px #ff1493;
+            }
+        }
+        @keyframes glitchShift1 {
+            0% {
+                transform: translate(2px, -2px) skewX(2deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-2px, 2px) skewX(-2deg);
+                opacity: 0.4;
+            }
+        }
+        @keyframes glitchShift2 {
+            0% {
+                transform: translate(-3px, 3px) skewX(-3deg);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(3px, -3px) skewX(3deg);
+                opacity: 0.3;
+            }
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.6rem);
+            font-weight: 400;
+            color: #ffb6c1;
+            margin-top: 1rem;
+            text-align: center;
+            letter-spacing: 0.3em;
+            border-right: 3px solid #ff69b4;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0;
+            animation: typing 3s steps(30, end) forwards, blink 0.8s step-end infinite;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @keyframes typing {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100%;
+            }
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                border-color: #ff69b4;
+            }
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        .btn-group {
+            margin-top: 3rem;
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.8rem 2.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            border: 2px solid #ff69b4;
+            border-radius: 50px;
+            background: transparent;
+            color: #ff69b4;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.15);
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #ff69b4;
+            color: #0a0a1a;
+            box-shadow: 0 0 50px rgba(255, 105, 180, 0.5);
+            transform: scale(1.06);
+        }
+        .btn-secondary {
+            border-color: #ff1493;
+            color: #ff1493;
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.15);
+        }
+        .btn-secondary:hover {
+            background: #ff1493;
+            color: #0a0a1a;
+            box-shadow: 0 0 50px rgba(255, 20, 147, 0.5);
+        }
+        .btn-gold {
+            border-color: #ffd700;
+            color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
+        }
+        .btn-gold:hover {
+            background: #ffd700;
+            color: #0a0a1a;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+        }
+        .btn-pulse {
+            animation: btnPulse 2s ease-in-out infinite;
+        }
+        @keyframes btnPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 105, 180, 0.15);
+            }
+            50% {
+                box-shadow: 0 0 60px rgba(255, 105, 180, 0.4);
+            }
+        }
+
+        /* ===== 情书 ===== */
+        .love-letter {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 105, 180, 0.12);
+            border-radius: 24px;
+            padding: 3rem;
+            backdrop-filter: blur(8px);
+            margin-top: 2rem;
+            line-height: 2.2;
+            font-family: 'Georgia', serif;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.85);
+            position: relative;
+            transition: all 0.5s ease;
+        }
+        .love-letter:hover {
+            border-color: rgba(255, 105, 180, 0.3);
+            box-shadow: 0 0 60px rgba(255, 105, 180, 0.05);
+        }
+        .love-letter::before {
+            content: '💌';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            font-size: 3rem;
+            animation: float3d 3s ease-in-out infinite;
+        }
+        .love-letter .highlight {
+            color: #ff69b4;
+            font-weight: bold;
+        }
+        .love-letter .heart {
+            color: #ff1493;
+            animation: heartBeat 1.2s ease-in-out infinite;
+            display: inline-block;
+        }
+        @keyframes heartBeat {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.3);
+            }
+        }
+        .love-letter .signature {
+            text-align: right;
+            margin-top: 2rem;
+            font-style: italic;
+            color: #ffb6c1;
+            font-size: 0.9rem;
+        }
+        .love-letter .northeast {
+            color: #ffa07a;
+            font-weight: bold;
+        }
+
+        /* ===== 浪漫瞬间 ===== */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .memory-item {
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: linear-gradient(145deg, rgba(255, 105, 180, 0.05), rgba(255, 20, 147, 0.05));
+            border: 1px solid rgba(255, 105, 180, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            padding: 1.2rem;
+            text-align: center;
+            position: relative;
+        }
+        .memory-item:hover {
+            transform: scale(1.06) rotate(-1deg);
+            border-color: #ff69b4;
+            box-shadow: 0 0 60px rgba(255, 105, 180, 0.12);
+        }
+        .memory-item .emoji {
+            font-size: 3.5rem;
+            margin-bottom: 0.3rem;
+            transition: transform 0.5s ease;
+        }
+        .memory-item:hover .emoji {
+            transform: scale(1.2) rotate(10deg);
+        }
+        .memory-item h4 {
+            color: #fff;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+        }
+        .memory-item p {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.65rem;
+            font-family: Arial, sans-serif;
+        }
+        .memory-tag {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 105, 180, 0.15);
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.5rem;
+            color: #ff69b4;
+            border: 1px solid rgba(255, 105, 180, 0.15);
+            letter-spacing: 0.05em;
+        }
+        .memory-item .click-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            font-size: 0.5rem;
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ===== 互动问答 ===== */
+        .question-box {
+            max-width: 550px;
+            margin: 2rem auto 0;
+            text-align: center;
+        }
+        .question-box .big-question {
+            font-size: 2rem;
+            color: #ffb6c1;
+            margin-bottom: 1.5rem;
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+        }
+        .question-box .answer-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .question-box .answer-btns .btn {
+            min-width: 100px;
+            font-size: 0.7rem;
+            padding: 0.7rem 1.5rem;
+        }
+        .question-box .response-message {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            color: #ff69b4;
+            min-height: 60px;
+            font-family: 'Georgia', serif;
+        }
+        .question-box .response-message .big-heart {
+            color: #ff1493;
+            animation: heartBeat 1s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        /* ===== 告白 ===== */
+        .proposal-box {
+            max-width: 600px;
+            margin: 2rem auto 0;
+            text-align: center;
+        }
+        .proposal-box .proposal-text {
+            font-size: 2.8rem;
+            color: #ff69b4;
+            font-family: 'Georgia', serif;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+        .proposal-box .proposal-text .big-heart {
+            color: #ff1493;
+            animation: heartBeat 1s ease-in-out infinite;
+            display: inline-block;
+        }
+        .proposal-box .btn-group {
+            margin-top: 1rem;
+        }
+
+        /* ===== 通用 ===== */
+        .page-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.05em;
+        }
+        .page-desc {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.85rem;
+            font-family: Arial, sans-serif;
+            letter-spacing: 0.1em;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff69b4, #ff1493);
+            border-radius: 10px;
+        }
+
+        /* ===== 飘落花瓣 ===== */
+        .petal {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            font-size: 1.2rem;
+            opacity: 0.5;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) scale(0.8);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* ===== 浮动爱心 ===== */
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 1.5rem;
+            animation: floatUp 2.5s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.5) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-200px) scale(1.5) rotate(30deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 700px) {
+            .navbar {
+                padding: 0.6rem 1rem;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.3rem;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .nav-link {
+                padding: 0.2rem 0.6rem;
+                font-size: 0.55rem;
+            }
+            .page-container {
+                padding-top: 110px;
+            }
+            .subtitle {
+                white-space: normal;
+                border-right: none;
+                width: 100%;
+                animation: none;
+            }
+            .btn-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            .btn {
+                width: 100%;
+                text-align: center;
+                padding: 0.7rem 1.5rem;
+                font-size: 0.7rem;
+            }
+            .love-letter {
+                padding: 1.5rem;
+                font-size: 0.95rem;
+            }
+            .love-letter::before {
+                font-size: 2rem;
+                top: -10px;
+                left: -10px;
+            }
+            .proposal-box .proposal-text {
+                font-size: 2rem;
+            }
+            .question-box .big-question {
+                font-size: 1.5rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .nav-link {
+                font-size: 0.45rem;
+                padding: 0.15rem 0.4rem;
+            }
+            .logo {
+                font-size: 1rem;
+                text-align: center;
+            }
+            .page {
+                padding: 0.8rem;
+            }
+            .memory-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.8rem;
+            }
+            .memory-item .emoji {
+                font-size: 2.5rem;
+            }
+            .memory-item h4 {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* ===== 爱心雨背景 ===== */
+        .rain-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            font-size: 0.8rem;
+            opacity: 0.15;
+            animation: rainDown linear infinite;
+        }
+        @keyframes rainDown {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 0.15;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== 鼠标光晕 ====== -->
+    <div id="cursor-glow"></div>
+
+    <!-- ====== 粒子背景 ====== -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- ====== 烟花画布 ====== -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- ====== 导航栏 ====== -->
+    <nav class="navbar">
+        <a href="#" class="logo" data-page="home">💕 辰辰<span>·心动</span></a>
+        <div class="nav-links">
+            <a href="#" class="nav-link active" data-page="home">🏠 首页</a>
+            <a href="#" class="nav-link" data-page="letter">💌 情书</a>
+            <a href="#" class="nav-link" data-page="memories">🌹 瞬间</a>
+            <a href="#" class="nav-link" data-page="question">❓ 问答</a>
+            <a href="#" class="nav-link" data-page="proposal">💍 告白</a>
+            <a href="#" class="nav-link" data-page="surprise">🎆 惊喜</a>
+        </div>
+    </nav>
+
+    <!-- ====== 页面容器 ====== -->
+    <div class="page-container">
+
+        <!-- ===== 首页 ===== -->
+        <div class="page active" id="page-home">
+            <h1 class="glitch-title" data-text="范 辰 辰">范 辰 辰</h1>
+            <p class="subtitle">✦ 从第一眼 · 到一辈子 ✦</p>
+            <div class="btn-group">
+                <button class="btn btn-pulse" onclick="navigateTo('letter')">💌 读情书</button>
+                <button class="btn btn-secondary btn-pulse" onclick="navigateTo('proposal')">💍 听答案</button>
+                <button class="btn btn-gold btn-pulse" onclick="triggerFullShow()">🎆 看惊喜</button>
+            </div>
+            <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+                <button class="btn" style="padding:0.5rem 1.2rem;font-size:0.6rem;" onclick="createLoveExplosion()">❤️ 点我</button>
+                <button class="btn btn-secondary" style="padding:0.5rem 1.2rem;font-size:0.6rem;" onclick="startFireworks()">🎇 烟花</button>
+                <button class="btn btn-gold" style="padding:0.5rem 1.2rem;font-size:0.6rem;" onclick="createHeartRain()">💕 爱心雨</button>
+            </div>
+        </div>
+
+        <!-- ===== 情书 ===== -->
+        <div class="page" id="page-letter">
+            <h2 class="page-title">💌 写给辰辰</h2>
+            <p class="page-desc">初见乍欢，久处仍怦然</p>
+            <div class="love-letter" id="loveLetter">
+                <p>亲爱的 <span class="highlight">范辰辰</span>：</p>
+                <p style="margin-top: 1rem;">
+                    如果说遇见是一种运气，那对你的一见倾心，大概用尽了我此生的所有。那天阳光正好，你站在那里，没有早一步，也没有晚一步。我187cm的视线里，刚好是你177cm的温柔。那一瞬间，我忽然懂了什么叫"一眼万年"。
+                </p>
+                <p>
+                    我们都是 <span class="northeast">❄️ 东北人</span>，骨子里有着相似的爽朗和倔强。可面对你，我却总想变得柔软。我常想，这世间的辽阔，山河万里，都不及你低眉浅笑时，落在我眼底的那一抹光。
+                </p>
+                <p>
+                    我想和你看遍四季轮转，不只是回哈尔滨看冰灯，或在大连的海边等日出。我更想在每一个平凡的黄昏，与你并肩走在有晚风的长街上，把余生的故事，慢慢讲给你听。
+                </p>
+                <p style="margin-top: 1rem;">
+                    <span class="highlight">所以，辰辰，我认真地问你：</span>
+                </p>
+                <p style="font-size: 1.3rem; color: #ff69b4;">
+                    💕 你愿意，让我成为你故事里的那个人吗？ 💕
+                </p>
+                <div class="signature">—— 一个第一眼就认定你的人</div>
+            </div>
+            <div style="text-align:center;margin-top:1.5rem;">
+                <button class="btn" style="padding:0.5rem 1.5rem;font-size:0.7rem;" onclick="createLoveExplosion();createLoveExplosion();">❤️ 给这封信一点心跳</button>
+            </div>
+        </div>
+
+        <!-- ===== 浪漫瞬间 ===== -->
+        <div class="page" id="page-memories">
+            <h2 class="page-title">🌹 想陪你做的事</h2>
+            <p class="page-desc">世间美好，都想与你环环相扣</p>
+            <div class="memory-grid">
+                <div class="memory-item" onclick="createLoveExplosion();this.style.borderColor='#ff69b4'">
+                    <span class="memory-tag">❄️ 故乡</span>
+                    <span class="emoji">🌨️</span>
+                    <h4>听雪落下的声音</h4>
+                    <p>在哈尔滨的街头，踩着一路咯吱咯吱的雪，我把你的手放进我的大衣口袋。</p>
+                    <span class="click-hint">✨ 点击</span>
+                </div>
+                <div class="memory-item" onclick="startFireworks();this.style.borderColor='#ffd700'">
+                    <span class="memory-tag">🌊 浪漫</span>
+                    <span class="emoji">🌅</span>
+                    <h4>等一场海上日出</h4>
+                    <p>在大连的海边，靠在我的肩头，看天边从深蓝变成绯红，直到太阳跃出海面。</p>
+                    <span class="click-hint">🎇 点击</span>
+                </div>
+                <div class="memory-item" onclick="createHeartRain();this.style.borderColor='#ff1493'">
+                    <span class="memory-tag">🍲 烟火</span>
+                    <span class="emoji">🥘</span>
+                    <h4>吃遍人间烟火</h4>
+                    <p>从东北的铁锅炖，到路边的小烧烤，把我觉得好吃的，全都带你去吃一遍。</p>
+                    <span class="click-hint">💕 点击</span>
+                </div>
+                <div class="memory-item" onclick="createLoveExplosion();createLoveExplosion();this.style.borderColor='#ffd700'">
+                    <span class="memory-tag">✨ 星空</span>
+                    <span class="emoji">🌌</span>
+                    <h4>去追极光</h4>
+                    <p>带你去漠河，在零下四十度的星空下，看极光在天际跳舞，然后许一个关于你的愿。</p>
+                    <span class="click-hint">🌟 点击</span>
+                </div>
+                <div class="memory-item" onclick="startFireworks();createLoveExplosion();this.style.borderColor='#ff69b4'">
+                    <span class="memory-tag">✈️ 远方</span>
+                    <span class="emoji">🗺️</span>
+                    <h4>走遍山川湖海</h4>
+                    <p>从北国的雪，到南方的海，只要你在身边，去哪里都是最好的风景。</p>
+                    <span class="click-hint">🎆 点击</span>
+                </div>
+                <div class="memory-item" onclick="createHeartRain();createLoveExplosion();this.style.borderColor='#ffd700'">
+                    <span class="memory-tag">💍 余生</span>
+                    <span class="emoji">🏡</span>
+                    <h4>有一个家</h4>
+                    <p>我想象过很多次，那个有你的家。清晨的第一缕阳光，和睡前你眼里的星光。</p>
+                    <span class="click-hint">💖 点击</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 浪漫问答 ===== -->
+        <div class="page" id="page-question">
+            <h2 class="page-title">❓ 悄悄问辰辰</h2>
+            <p class="page-desc">答案只有一个，但我想亲耳听你说</p>
+            <div class="question-box">
+                <p class="big-question">💕 范辰辰，你愿意和我在一起吗？</p>
+                <div class="answer-btns">
+                    <button class="btn" onclick="showAnswer('yes')" id="qYes">❤️ 愿意</button>
+                    <button class="btn btn-secondary" onclick="showAnswer('maybe')" id="qMaybe">💕 考虑一下</button>
+                    <button class="btn" style="border-color:#666;color:#666;" onclick="showAnswer('no')" id="qNo">😅 拒绝</button>
+                </div>
+                <div class="response-message" id="responseMessage">
+                    <span style="color:rgba(255,255,255,0.2);">💕 点一下按钮，告诉我你的答案</span>
+                </div>
+                <div style="margin-top:1rem;display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;">
+                    <button class="btn" style="padding:0.4rem 1rem;font-size:0.5rem;" onclick="createLoveExplosion()">❤️</button>
+                    <button class="btn btn-secondary" style="padding:0.4rem 1rem;font-size:0.5rem;" onclick="startFireworks()">🎇</button>
+                    <button class="btn btn-gold" style="padding:0.4rem 1rem;font-size:0.5rem;" onclick="createHeartRain()">💕</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 告白 ===== -->
+        <div class="page" id="page-proposal">
+            <h2 class="page-title">💍 给辰辰的告白</h2>
+            <p class="page-desc">从一见倾心，到一生为期</p>
+            <div class="proposal-box">
+                <div class="proposal-text">
+                    <span class="big-heart">❤️</span><br />
+                    范辰辰，<br />
+                    你愿意让我<br />
+                    把187cm的余生，<br />
+                    全都用在 <span style="color:#ff69b4;">低头吻你</span> 和 <span style="color:#ff69b4;">抬头看你</span> 上吗？<br />
                     <span class="big-heart">❤️</span>
                 </div>
                 <div class="btn-group">
